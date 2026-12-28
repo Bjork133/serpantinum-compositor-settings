@@ -1,12 +1,13 @@
 # Compositor Settings — Serpantinum Plugin
 
-Fork of [Chelovek231/serpantinum-compositor-settings](https://github.com/Chelovek231/serpantinum-compositor-settings) with shell opacity and blur support: the popup follows Serpantinum's `elementOpacity` and `WallpaperBlur` settings when opened on its own, and blends with the settings window when embedded there.
+Fork of [Chelovek231/serpantinum-compositor-settings](https://github.com/Chelovek231/serpantinum-compositor-settings) with shell opacity and blur support: the popup follows Serpantinum's `elementOpacity` and `WallpaperBlur` settings when opened on its own, and the panel is also a tab under **Settings → Plugins → Compositor+** (Serpantinum 2.8.1+).
 
 Comprehensive visual settings panel for Wayland compositors supported by Serpantinum: **Hyprland** (`.conf` and `.lua`), **Niri** (`config.kdl`), **Sway**, **MangoWC**, and **Umbriel** (`config.toml`).
 
 ## Features
 
 - **14 organized sections** covering Windows & Appearance, **Display & Monitors** (resolution, refresh rate, aspect ratio filter, custom mode, scale & rotation), Layout (Dwindle / Master / Scrolling / Monocle / Stacking), Blur & Glass / Shader Variants, Effects & Shadows (Glow / Motion Blur / Wobble), Animations, Groups & Tabs, Overview & Workspaces, Keyboard, **Keybinds** (interactive shortcut recorder + custom binds editor + active config binds viewer), Mouse & Focus, Touchpad & Gestures, Cursor, and Render / XWayland / System.
+- **Settings tab**: on Serpantinum 2.8.1+ the panel also opens as a tab under **Settings → Plugins → Compositor+**.
 - **Instant search** across all settings supported by the active compositor.
 - **Deferred batch apply**: edits stay in a draft state with visual indicators and apply in one reload via the **Apply** button (`Ctrl+S` / `Ctrl+Enter`) or revert via **Discard**.
 - **Safe config management**: writes only your overrides to `serpantinum-compositor.*` next to your main config and adds a single include/require line (backing up your original main config to `*.before-compositor-plugin`). Every write is validated before committing and rolled back automatically on error.
@@ -15,7 +16,7 @@ Comprehensive visual settings panel for Wayland compositors supported by Serpant
 
 ## Requirements
 
-- **Serpantinum** `>= 2.8.0`
+- **Serpantinum** `>= 2.8.1`
 - **python3** (`>= 3.11`, uses standard library only — no third-party Python packages needed)
 - Optional compositor CLI tools for live reading/validation/reloading (already shipped with each compositor): `hyprctl` (Hyprland), `niri` (Niri 25.11+), `sway` / `swaymsg` (Sway), `mmsg` (MangoWC), `umbriel` (Umbriel).
 

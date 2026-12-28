@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "bjork133.compositor-settings",
   "name": "@name",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "@description",
   "authors": [
     "Chelovek231",
@@ -19,7 +19,7 @@
     "mango",
     "umbriel"
   ],
-  "serpantinum": ">=2.8.0",
+  "serpantinum": ">=2.8.1",
   "api": 1,
   "icon": "󰒓",
   "i18n": "i18n",
@@ -42,6 +42,15 @@
         "file": "CompositorPopup.qml",
         "width": 840,
         "height": 620
+      }
+    ],
+    "settingsTabs": [
+      {
+        "id": "compositor",
+        "name": "@tab_name",
+        "icon": "󰒓",
+        "file": "SettingsTab.qml",
+        "keywords": "@tab_keywords"
       }
     ]
   }

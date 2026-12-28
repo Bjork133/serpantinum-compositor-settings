@@ -3494,8 +3494,38 @@ def run(argv):
         return subprocess.CompletedProcess(argv, 126, "", "%s failed to start: %s" % (argv[0], e))
 
 
+_ANSI_RE = re.compile(r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]")
+
+
+def _clean_error(text, limit=300):
+    text = _ANSI_RE.sub("", text or "").replace("\r", "\n")
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    if not lines:
+        return ""
+    out = "\n".join(lines)
+    if len(out) <= limit:
+        return out
+    kept = []
+    size = 0
+    for ln in reversed(lines):
+        add = len(ln) + (1 if kept else 0)
+        if size + add > limit:
+            break
+        kept.append(ln)
+        size += add
+    if kept:
+        return "\n".join(reversed(kept))
+    last = lines[-1]
+    if len(last) <= limit:
+        return last
+    cut = last[:limit]
+    if " " in cut:
+        cut = cut.rsplit(" ", 1)[0]
+    return cut.rstrip() + "…"
+
+
 def _failure(r, default):
-    return ((r.stderr or r.stdout).strip()[-300:] if r is not None else "") or default
+    return _clean_error((r.stderr or r.stdout) if r is not None else "") or default
 
 
 def verify(comp, main, state):
@@ -3510,7 +3540,7 @@ def verify(comp, main, state):
         if r is None or r.returncode:
             return _failure(r, "hyprctl configerrors failed")
         text = r.stdout.strip()
-        return text if NAME.replace("-", "_") in text else None
+        return _clean_error(text) if NAME.replace("-", "_") in text else None
     check = {
         "niri": ["niri", "validate", "-c", str(main)],
         "sway": ["sway", "-C", "-c", str(main)],

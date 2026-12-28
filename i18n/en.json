@@ -1,6 +1,8 @@
 {
-  "name": "Compositor",
+  "name": "Compositor+",
   "description": "Comprehensive settings for Hyprland, Niri, Sway, MangoWC and Umbriel. Runs python3 and edits the compositor config. Fork with shell opacity and blur support.",
+  "tab_name": "Compositor+",
+  "tab_keywords": "compositor hyprland niri sway mango umbriel settings keybinds gaps blur animation display monitor",
 
   "look": "Windows",
   "layout": "Layout",
