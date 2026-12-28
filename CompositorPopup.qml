@@ -1694,15 +1694,18 @@ Popup {
                     x: 0
                     y: parent.height - height
                     width: parent.width
-                    height: root.s(48)
+                    height: Math.max(root.s(48), footerMsg.implicitHeight + root.s(16))
                     radius: root.theme ? root.theme.borderRadius : root.s(12)
                     color: root.theme ? Qt.alpha(root.theme.surface0, 0.45) : "transparent"
 
                     PluginText {
+                        id: footerMsg
                         x: root.s(14)
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - actionsRow.width - root.s(36)
                         elide: Text.ElideRight
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 4
                         textFormat: Text.PlainText
                         text: {
                             if (root.error) return root.tr("failed") + ": " + root.error.replace(/\s+/g, " ");

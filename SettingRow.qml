@@ -90,6 +90,7 @@ Item {
             searchable: false
             stackBelowWidth: 0
             title: row.spec ? row.tr(row.spec.key) : ""
+            wrapText: true
             baseColor: row.theme ? (row.pending ? Qt.alpha(row.theme.surface1, 0.55) : Qt.alpha(row.theme.surface0, 0.4)) : "transparent"
             hoverColor: row.theme ? (row.pending ? Qt.alpha(row.theme.surface2, 0.55) : Qt.alpha(row.theme.surface1, 0.4)) : "transparent"
             borderWidth: 0
@@ -121,6 +122,7 @@ Item {
             searchable: false
             stackBelowWidth: 0
             title: row.spec ? row.tr(row.spec.key) : ""
+            wrapText: true
             baseColor: row.theme ? (row.pending ? Qt.alpha(row.theme.surface1, 0.55) : Qt.alpha(row.theme.surface0, 0.4)) : "transparent"
             hoverColor: row.theme ? (row.pending ? Qt.alpha(row.theme.surface2, 0.55) : Qt.alpha(row.theme.surface1, 0.4)) : "transparent"
             borderWidth: 0

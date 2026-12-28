@@ -3486,15 +3486,30 @@ def with_include(comp, text, ours):
 def run(argv):
     if not shutil.which(argv[0]):
         return None
-    return subprocess.run(argv, capture_output=True, text=True, timeout=10)
+    try:
+        return subprocess.run(argv, capture_output=True, text=True, timeout=10)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(argv, 124, "", "%s timed out after 10 seconds" % argv[0])
+    except OSError as e:
+        return subprocess.CompletedProcess(argv, 126, "", "%s failed to start: %s" % (argv[0], e))
+
+
+def _failure(r, default):
+    return ((r.stderr or r.stdout).strip()[-300:] if r is not None else "") or default
 
 
 def verify(comp, main, state):
     """Returns an error message, or None when the compositor accepts the config."""
     if comp == "hyprland":
-        run(["hyprctl", "reload"])
+        if not shutil.which("hyprctl"):
+            return "hyprctl not found; it is needed to reload the Hyprland config"
+        r = run(["hyprctl", "reload"])
+        if r is None or r.returncode:
+            return _failure(r, "hyprctl reload failed")
         r = run(["hyprctl", "configerrors"])
-        text = (r.stdout.strip() if r and r.returncode == 0 else "")
+        if r is None or r.returncode:
+            return _failure(r, "hyprctl configerrors failed")
+        text = r.stdout.strip()
         return text if NAME.replace("-", "_") in text else None
     check = {
         "niri": ["niri", "validate", "-c", str(main)],
@@ -3503,18 +3518,28 @@ def verify(comp, main, state):
         "umbriel": ["umbriel", "config", "validate", "-c", str(main)],
     }.get(comp)
     if check:
+        if not shutil.which(check[0]):
+            return "%s not found; it is needed to validate the %s config" % (check[0], comp)
         r = run(check)
-        if r and r.returncode:
-            return (r.stderr or r.stdout).strip()[-300:]
+        if r is None or r.returncode:
+            return _failure(r, "%s exited with code %s" % (check[0], r.returncode if r is not None else "?"))
     if comp == "sway":
-        run(["swaymsg", "reload"])
+        if not shutil.which("swaymsg"):
+            return "swaymsg not found; it is needed to reload the Sway config"
+        r = run(["swaymsg", "reload"])
+        if r is None or r.returncode:
+            return _failure(r, "swaymsg reload failed")
         for k, axis in (("gaps_in", "inner"), ("gaps_out", "outer")):
             if k in state:
                 run(["swaymsg", "gaps %s all set %d" % (axis, state[k])])
     if comp == "mango":
+        if not shutil.which("mmsg"):
+            return "mmsg not found; it is needed to reload the MangoWC config"
         r = run(["mmsg", "dispatch", "reload_config"])
-        if r and r.returncode:
-            run(["mmsg", "-d", "reload_config"])
+        if r is None or r.returncode:
+            r = run(["mmsg", "-d", "reload_config"])
+            if r is None or r.returncode:
+                return _failure(r, "mmsg reload_config failed")
     return None
 
 

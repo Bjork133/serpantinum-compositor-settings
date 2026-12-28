@@ -577,6 +577,7 @@ ListView {
                 searchable: false
                 stackBelowWidth: 0
                 title: detailText
+                wrapText: true
                 baseColor: pane.theme ? (pane.editIndex === index ? Qt.alpha(pane.theme.surface1, 0.55) : Qt.alpha(pane.theme.surface0, 0.4)) : "transparent"
                 hoverColor: pane.theme ? Qt.alpha(pane.theme.surface1, 0.4) : "transparent"
                 borderWidth: 0
@@ -658,6 +659,7 @@ ListView {
         searchable: false
         stackBelowWidth: 0
         title: exCard.info
+        wrapText: true
         titleColor: pane.theme ? (exCard.beingEdited ? pane.theme.text : pane.theme.subtext0) : "transparent"
         titlePixelSize: 12
         baseColor: pane.theme ? (exCard.beingEdited ? Qt.alpha(pane.theme.surface1, 0.55) : Qt.alpha(pane.theme.surface0, 0.4)) : "transparent"
