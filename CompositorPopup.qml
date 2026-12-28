@@ -1050,7 +1050,7 @@ Popup {
         const callEngine = engine;
         const callCompositor = compositor;
         const started = plugin.exec(args, (code, out) => {
-            if (root._destroyed) {
+            if (!root || root._destroyed) {
                 if (pendingRevertMons && !isRevert && code === 0) {
                     let revert = null;
                     try {
