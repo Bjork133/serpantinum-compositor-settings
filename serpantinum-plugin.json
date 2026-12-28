@@ -23,6 +23,7 @@
   "api": 1,
   "icon": "󰒓",
   "i18n": "i18n",
+  "main": "Main.qml",
   "permissions": [
     "compositor",
     "exec"

@@ -16,7 +16,30 @@ Popup {
     readonly property string compositor: (plugin && plugin.compositor) ? plugin.compositor.name : "unknown"
     readonly property string engine: decodeURIComponent(String(Qt.resolvedUrl("engine.py")).replace(/^file:\/\//, ""))
     property bool embedded: false
+    property bool _destroyed: false
+    property bool draftReady: false
     readonly property real shellOpacity: (root.theme && root.theme.elementOpacity !== undefined) ? Number(root.theme.elementOpacity) : 1.0
+
+    function mainStore() {
+        return (root.plugin && root.plugin.main) ? root.plugin.main : null;
+    }
+
+    function restoreDraft() {
+        if (root.draftReady) return;
+        const store = root.mainStore();
+        if (!store) return;
+        root.draftReady = true;
+        const saved = store.draft;
+        if (saved && typeof saved === "object" && Object.keys(saved).length > 0) {
+            try { root.draft = JSON.parse(JSON.stringify(saved)); } catch (e) {}
+        }
+    }
+
+    onDraftChanged: {
+        if (!root.draftReady) return;
+        const store = root.mainStore();
+        if (store) store.draft = root.draft;
+    }
 
     // Shell invokes handleEscape() on Escape; return true to consume (cancel recording or revert display)
     function handleEscape() {
@@ -1022,6 +1045,7 @@ Popup {
             error = "";
         }
         const started = plugin.exec(args, (code, out) => {
+            if (root._destroyed) return;
             busy = false;
             if (code === -1 || code === 127) {
                 error = tr("python3_missing");
@@ -1221,13 +1245,21 @@ Popup {
             tabAnim.stop();
         }
     }
-    onPluginChanged: if (shown && !busy) call(null)
+    onPluginChanged: {
+        root.restoreDraft();
+        if (shown && !busy) call(null);
+    }
     Component.onCompleted: {
+        root.restoreDraft();
         if (shown) {
             root.forceActiveFocus();
             playIntro();
             if (!busy) call(null);
         }
+    }
+    Component.onDestruction: {
+        root._destroyed = true;
+        if (root.revertActive) root.revertMonitors();
     }
 
     onSearchQueryChanged: {
