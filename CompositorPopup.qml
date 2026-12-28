@@ -24,14 +24,16 @@ Popup {
         return (root.plugin && root.plugin.main) ? root.plugin.main : null;
     }
 
-    function restoreDraft() {
-        if (root.draftReady) return;
+    function restoreDraft(force) {
+        if (root.draftReady && !force) return;
         const store = root.mainStore();
         if (!store) return;
         root.draftReady = true;
         const saved = store.draft;
         if (saved && typeof saved === "object" && Object.keys(saved).length > 0) {
             try { root.draft = JSON.parse(JSON.stringify(saved)); } catch (e) {}
+        } else {
+            root.draft = ({});
         }
     }
 
@@ -1044,8 +1046,28 @@ Popup {
             status = tr("busy");
             error = "";
         }
+        const callPlugin = plugin;
+        const callEngine = engine;
+        const callCompositor = compositor;
         const started = plugin.exec(args, (code, out) => {
-            if (root._destroyed) return;
+            if (root._destroyed) {
+                if (pendingRevertMons && !isRevert && code === 0) {
+                    let revert = null;
+                    try {
+                        const reply = JSON.parse(out);
+                        if (reply && !reply.error) {
+                            revert = { "__monitors": pendingRevertMons };
+                            if (pendingRevertLive && Object.keys(pendingRevertLive).length > 0) {
+                                revert["__revert_live"] = pendingRevertLive;
+                            }
+                        }
+                    } catch (e) {}
+                    if (revert) {
+                        callPlugin.exec(["python3", callEngine, "set", callCompositor, JSON.stringify(revert)], () => {});
+                    }
+                }
+                return;
+            }
             busy = false;
             if (code === -1 || code === 127) {
                 error = tr("python3_missing");
@@ -1232,6 +1254,7 @@ Popup {
 
     onShownChanged: {
         if (shown) {
+            root.restoreDraft(true);
             tabAnim.stop();
             tabOpacity = 1.0;
             tabSlide = 0.0;
